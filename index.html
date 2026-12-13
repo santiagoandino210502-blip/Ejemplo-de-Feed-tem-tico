@@ -47,6 +47,19 @@ header{background:var(--card);padding:16px 16px 12px;border-bottom:1px solid var
 .ph b{font-size:14.5px;font-weight:800;display:block}.ph span{font-size:12px;color:var(--mute)}
 .car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;max-height:600px}
 .car::-webkit-scrollbar{display:none}
+.cw{position:relative}
+.cnt{position:absolute;top:10px;right:10px;z-index:2;background:rgba(17,24,39,.55);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;pointer-events:none}
+.arr{position:absolute;bottom:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;padding:0 0 2px;background:rgba(255,255,255,.94);color:#1B2A41;font:800 24px/1 var(--fb);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:opacity .2s}
+.arr.prev{left:12px}.arr.next{right:12px}
+.arr.off{opacity:0;pointer-events:none}
+.arr:focus-visible{outline:3px solid #111;outline-offset:2px}
+.t-mouse{display:none}
+@media (hover:hover) and (pointer:fine){.arr{display:flex}.t-touch{display:none}.t-mouse{display:inline}}
+.car.nudge .sl{animation:peek 1.3s ease-in-out}
+@keyframes peek{0%,100%{transform:none}35%,65%{transform:translateX(-64px)}}
+.ha{display:inline-block;animation:ha 1.4s ease-in-out infinite}
+@keyframes ha{50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.car.nudge .sl,.ha{animation:none}}
 .sl{flex:0 0 100%;scroll-snap-align:start;background:var(--c);color:#fff;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow-y:auto;font-family:var(--fb)}
 .sl small{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:6px 11px;border-radius:99px}
 .sl .big{font-size:clamp(58px,15vw,76px);line-height:1}
@@ -59,7 +72,7 @@ header{background:var(--card);padding:16px 16px 12px;border-bottom:1px solid var
 .sl.pr .big{font-size:clamp(46px,12vw,58px)}
 .sl.pr h3{font-size:clamp(24px,6.4vw,30px);line-height:1.08}
 .sl.pr p{font-weight:600;font-size:clamp(15px,3.9vw,17.5px);line-height:1.45}
-@media (max-width:350px){.sl{padding:20px 18px;gap:10px}.sl.tx{gap:10px}.sl.tx p{font-size:14.5px;line-height:1.42}.sl.pr .big{font-size:40px}.sl.pr h3{font-size:22px}.sl.pr p{font-size:14.5px;line-height:1.4}.go{font-size:15px;padding:10px 16px}}
+@media (max-width:350px){.sl{padding:20px 18px;gap:10px}.sl.tx{gap:10px}.sl.tx p{font-size:14.5px;line-height:1.42}.sl.pr .big{font-size:40px}.sl.pr h3{font-size:22px}.sl.pr p{font-size:14.5px;line-height:1.4}.go{font-size:15px;padding:10px 16px}.cnt{display:none}}
 .go{font:inherit;font-family:var(--fb);font-weight:800;font-size:16px;border:0;border-radius:99px;padding:11px 18px;cursor:pointer;align-self:flex-start;background:#fff;color:var(--c);margin-top:4px}
 .go:focus-visible,.st:focus-visible,.like:focus-visible,.nv:focus-visible,.lnk:focus-visible{outline:3px solid #111;outline-offset:3px}
 .ft{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px}
@@ -196,20 +209,25 @@ stories.addEventListener("scroll",sarr,{passive:true});addEventListener("resize"
 stories.onclick=e=>{const b=e.target.closest(".st");if(!b)return;[...stories.children].forEach(x=>x.classList.toggle("on",x==b));document.querySelectorAll(".post").forEach(p=>p.style.display=b.dataset.r=="all"||p.dataset.r==b.dataset.r?"":"none")};
 function toProfile(){window.scrollTo({top:0,behavior:"smooth"});lnk.classList.add("pulse");setTimeout(()=>lnk.classList.remove("pulse"),2600)}
 
+const peek=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const c=e.target;peek.unobserve(c);if(c.scrollLeft<5){c.classList.add("nudge");setTimeout(()=>c.classList.remove("nudge"),1400)}}),{threshold:.6});
 P.forEach((d,i)=>{
  const r=R[d.r];
  const slides=[
-  `<div class="sl"><small>🔥 Tema del momento · ${r[0]}</small><div class="big">${d.e}</div><h3>${d.t}</h3><p class="hint">Deslizá para seguir →</p></div>`,
+  `<div class="sl"><small>🔥 Tema del momento · ${r[0]}</small><div class="big">${d.e}</div><h3>${d.t}</h3><p class="hint"><span class="t-touch">Deslizá para ver más</span><span class="t-mouse">Usá las flechas para ver más</span> <span class="ha">→</span></p></div>`,
   ...d.x.map(ps=>`<div class="sl tx">${ps.map(p=>`<p>${p}</p>`).join("")}</div>`),
   `<div class="sl pr"><div class="big">🎓</div><h3>¿Sabías que temas como ${d.n} se estudian en la Licenciatura en Geografía?</h3><p>Si te interesa, en el perfil tenés el link del Departamento de Geografía de la UBA, donde podés encontrar los planes de estudio vigentes y más información de la carrera.</p><button class="go">Ver el link en el perfil ↑</button></div>`];
  const el=document.createElement("article");el.className="post";el.dataset.r=d.r;el.style.cssText=`--c:${r[1]};--t:${r[2]}`;
  el.innerHTML=`<div class="ph"><i>${r[3]}</i><div><b>${r[0]}</b><span>Geografía para todos</span></div></div>
-<div class="car" tabindex="0" aria-label="Carrusel: ${d.t}">${slides.join("")}</div>
+<div class="cw"><div class="car" tabindex="0" aria-label="Carrusel: ${d.t}">${slides.join("")}</div><span class="cnt">1/${slides.length}</span><button class="arr prev off" aria-label="Lámina anterior">‹</button><button class="arr next" aria-label="Lámina siguiente">›</button></div>
 <div class="ft"><div class="dots">${slides.map((_,k)=>`<i${k?"":' class="on"'}></i>`).join("")}</div><div><button class="like" aria-label="Me gusta">♡</button><button class="nv" aria-label="Siguiente lámina">›</button></div></div>
 <div class="done">✔ Tema descubierto</div><p class="cap"><b>${r[0]}.</b> ${d.cap} <span class="tags">${d.h}</span></p>`;
  feed.appendChild(el);
  const car=el.querySelector(".car"),dots=[...el.querySelectorAll(".dots i")],last=slides.length-1;
- car.onscroll=()=>{const n=Math.round(car.scrollLeft/car.clientWidth);dots.forEach((x,k)=>x.classList.toggle("on",k==n));if(n==last&&!seen.has(i)){seen.add(i);el.classList.add("ok");prog()}};
+ const cnt=el.querySelector(".cnt"),ap=el.querySelector(".arr.prev"),an=el.querySelector(".arr.next");
+ ap.onclick=()=>car.scrollBy({left:-car.clientWidth,behavior:"smooth"});
+ an.onclick=()=>car.scrollBy({left:car.clientWidth,behavior:"smooth"});
+ car.onscroll=()=>{const n=Math.round(car.scrollLeft/car.clientWidth);dots.forEach((x,k)=>x.classList.toggle("on",k==n));cnt.textContent=(n+1)+"/"+slides.length;ap.classList.toggle("off",n==0);an.classList.toggle("off",n==last);if(n==last&&!seen.has(i)){seen.add(i);el.classList.add("ok");prog()}};
+ peek.observe(car);
  el.querySelector(".nv").onclick=()=>car.scrollBy({left:car.scrollLeft+car.clientWidth>=car.scrollWidth-5?-car.scrollWidth:car.clientWidth,behavior:"smooth"});
  const lk=el.querySelector(".like");lk.onclick=()=>{lk.classList.toggle("on");lk.textContent=lk.classList.contains("on")?"♥":"♡"};
  el.querySelector(".go").onclick=toProfile;
